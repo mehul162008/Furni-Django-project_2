@@ -1,0 +1,44 @@
+{% extends base_template %}
+{% load static %}
+{% block title %}Notifications — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container">
+    <h1>Notifications</h1>
+    <p>Order updates and important account activity.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        {% if notifications %}
+        <div class="d-grid gap-3">
+          {% for n in notifications %}
+          <div class="furni-panel p-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-1 mb-1">
+              <h3 class="h6 fw-bold text-dark mb-0">{{ n.title }}</h3>
+              <span class="small text-muted">{{ n.created_at|date:"d M Y, h:i A" }}</span>
+            </div>
+            <p class="small text-muted mb-2" style="white-space: pre-line;">{{ n.message }}</p>
+            {% if n.order and current_user.is_customer %}
+              <a href="{% url 'order_detail' pk=n.order.pk %}" class="small fw-semibold text-primary">View Order &rarr;</a>
+            {% elif n.order and current_user.is_seller %}
+              <a href="{% url 'seller_order_detail' pk=n.order.pk %}" class="small fw-semibold text-primary">View Order &rarr;</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <h3 class="text-dark">All Caught Up</h3>
+          <p class="text-muted mb-0">You have no notifications yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

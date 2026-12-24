@@ -1,0 +1,37 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Verify OTP — Furni.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="furni-panel shadow-sm">
+          <div class="text-center mb-4">
+            <h1 class="h3 fw-bold text-dark">Verify OTP</h1>
+            <p class="small text-muted mb-0">Enter the 6-digit code sent to your email. Codes expire after 5 minutes.</p>
+          </div>
+
+          {% if msg %}
+          <div class="alert alert-danger small" role="alert">{{ msg }}</div>
+          {% endif %}
+
+          <form method="POST" action="{% url 'otp' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="otp-input" class="form-label small fw-semibold text-dark">6-Digit OTP</label>
+              <input type="text" id="otp-input" name="uotp" inputmode="numeric" maxlength="6" class="form-control text-center fs-5 letter-spacing-2" placeholder="000000" required>
+            </div>
+            <button type="submit" class="btn btn-furni w-100 py-2">Verify Code</button>
+          </form>
+
+          <p class="small text-center text-muted mt-4 mb-0">
+            <a href="{% url 'fpass' %}" class="text-primary">Request a new OTP</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

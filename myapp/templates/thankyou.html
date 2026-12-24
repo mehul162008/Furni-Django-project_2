@@ -1,0 +1,89 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Order Confirmation — Furni.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="furni-panel text-center">
+          <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success" style="width: 72px; height: 72px;">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <h1 class="h2 fw-bold text-dark mb-2">Thank You for Your Order!</h1>
+
+          {% if order %}
+            <p class="text-muted mb-4">Your order <strong>{{ order.order_number }}</strong> has been recorded.</p>
+
+            {% if order.payment_method == 'demo_online' %}
+              <div class="demo-banner text-start mb-4">
+                <strong>Demo Payment Notice:</strong> This order used a simulated online payment (Ref: <code>{{ order.payment_record.transaction_ref }}</code>). No real money was charged.
+              </div>
+            {% endif %}
+
+            <div class="border rounded-3 p-4 text-start bg-light mb-4">
+              <div class="row g-3 small mb-3">
+                <div class="col-sm-4">
+                  <div class="text-muted">Order Status</div>
+                  <span class="badge bg-{{ order.status_badge }}">{{ order.get_status_display }}</span>
+                </div>
+                <div class="col-sm-4">
+                  <div class="text-muted">Payment Method</div>
+                  <strong class="text-dark">{{ order.get_payment_method_display }}</strong>
+                </div>
+                <div class="col-sm-4">
+                  <div class="text-muted">Payment Status</div>
+                  <span class="badge bg-{{ order.payment_badge }}">{{ order.get_payment_status_display }}</span>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-sm mb-2">
+                  <tbody>
+                    {% for it in order.items.all %}
+                    <tr>
+                      <td>{{ it.product_name }} &times; {{ it.qty }}</td>
+                      <td class="text-end">₹{{ it.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="border-top">
+                      <td>Subtotal</td>
+                      <td class="text-end">₹{{ order.subtotal }}</td>
+                    </tr>
+                    <tr>
+                      <td>Shipping</td>
+                      <td class="text-end">{% if order.shipping_charge == 0 %}FREE{% else %}₹{{ order.shipping_charge }}{% endif %}</td>
+                    </tr>
+                    <tr class="fw-bold fs-6">
+                      <td>Grand Total</td>
+                      <td class="text-end">₹{{ order.grand_total }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="small text-muted">
+                <strong>Delivering to:</strong> {{ order.delivery_name }} ({{ order.delivery_phone }}), {{ order.full_shipping_address }}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+              <a href="{% url 'order_detail' pk=order.pk %}" class="btn btn-furni">Track Order</a>
+              <a href="{% url 'order_history' %}" class="btn btn-furni-outline">View All Orders</a>
+              <a href="{% url 'shop' %}" class="btn btn-outline-secondary rounded-pill px-4">Continue Shopping</a>
+            </div>
+          {% else %}
+            <p class="text-muted mb-4">Your recent order has been processed.</p>
+            <div class="d-flex justify-content-center gap-3">
+              <a href="{% url 'order_history' %}" class="btn btn-furni">My Orders</a>
+              <a href="{% url 'shop' %}" class="btn btn-furni-outline">Back to Shop</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

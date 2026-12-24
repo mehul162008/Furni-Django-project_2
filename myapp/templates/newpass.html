@@ -1,0 +1,37 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Set New Password — Furni.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="furni-panel shadow-sm">
+          <div class="text-center mb-4">
+            <h1 class="h3 fw-bold text-dark">Set New Password</h1>
+            <p class="small text-muted mb-0">Choose a strong password for your Furni account.</p>
+          </div>
+
+          {% if msg %}
+          <div class="alert alert-danger small" role="alert">{{ msg }}</div>
+          {% endif %}
+
+          <form method="POST" action="{% url 'newpass' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="new-pass" class="form-label small fw-semibold text-dark">New Password</label>
+              <input type="password" id="new-pass" name="npassword" class="form-control" minlength="6" placeholder="Minimum 6 characters" required>
+            </div>
+            <div class="mb-3">
+              <label for="cnew-pass" class="form-label small fw-semibold text-dark">Confirm New Password</label>
+              <input type="password" id="cnew-pass" name="cnpassword" class="form-control" minlength="6" placeholder="Repeat new password" required>
+            </div>
+            <button type="submit" class="btn btn-furni w-100 py-2">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

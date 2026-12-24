@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+
+# Database & local backups
+db.sqlite3
+backups/
+*_export.json
+furni_data_export.json
+
+# Python bytecode & cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Collected static files
+staticfiles/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+db_before_neon.sqlite3

@@ -1,0 +1,68 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}Seller Orders — Furni Seller Hub{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container">
+    <h1>Store Orders</h1>
+    <p>Only orders containing your own products are shown here.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{% url 'seller_orders' %}" class="category-chip {% if not status_filter %}active{% endif %}">All</a>
+      {% for key, label in status_choices %}
+        <a href="{% url 'seller_orders' %}?status={{ key }}" class="category-chip {% if status_filter == key %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    {% if order_items %}
+    <div class="furni-panel">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Item Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in order_items %}
+            <tr>
+              <td class="fw-bold text-dark">{{ it.order.order_number }}</td>
+              <td class="small text-muted">{{ it.order.created_at|date:"d M Y" }}</td>
+              <td>{{ it.product_name }}</td>
+              <td>{{ it.qty }}</td>
+              <td class="fw-semibold text-dark">₹{{ it.line_total }}</td>
+              <td>
+                <span class="badge bg-{{ it.order.payment_badge }}">{{ it.order.get_payment_status_display }}</span>
+                <div class="small text-muted">{{ it.order.get_payment_method_display }}</div>
+              </td>
+              <td><span class="badge bg-light text-dark border">{{ it.get_item_status_display }}</span></td>
+              <td class="text-end">
+                <a href="{% url 'seller_order_detail' pk=it.order.pk %}" class="btn btn-sm btn-furni px-3">Manage</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3 class="text-dark">No Orders Found</h3>
+      <p class="text-muted mb-0">Orders containing your products will appear here once customers purchase them.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

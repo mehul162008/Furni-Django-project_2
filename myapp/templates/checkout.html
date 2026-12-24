@@ -1,0 +1,182 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Checkout — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container">
+    <h1>Checkout</h1>
+    <p>Confirm your delivery address and choose a payment method.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <form method="POST" action="{% url 'checkout' %}">
+      {% csrf_token %}
+      <div class="row g-4">
+        <!-- Delivery Details -->
+        <div class="col-lg-7">
+          <div class="furni-panel mb-4">
+            <h3 class="h5 mb-3">1. Delivery Address</h3>
+
+            {% if addresses %}
+            <div class="mb-4">
+              <p class="small text-muted mb-2">Choose a saved address:</p>
+              <div class="d-grid gap-2">
+                {% for addr in addresses %}
+                <label class="border rounded-3 p-3 d-flex align-items-start gap-3" style="cursor: pointer;">
+                  <input type="radio" name="address_id" value="{{ addr.pk }}" class="form-check-input mt-1" {% if addr.is_default %}checked{% endif %} onchange="toggleNewAddress(false)">
+                  <div>
+                    <strong class="text-dark">{{ addr.full_name }}</strong>
+                    <span class="text-muted small ms-2">{{ addr.phone }}</span>
+                    {% if addr.is_default %}<span class="badge bg-success-subtle text-success ms-2">Default</span>{% endif %}
+                    <div class="small text-muted mt-1">{{ addr.formatted }}</div>
+                  </div>
+                </label>
+                {% endfor %}
+                <label class="border rounded-3 p-3 d-flex align-items-center gap-3" style="cursor: pointer;">
+                  <input type="radio" name="address_id" value="" class="form-check-input mt-0" onchange="toggleNewAddress(true)">
+                  <span class="fw-semibold text-dark">+ Deliver to a new address</span>
+                </label>
+              </div>
+            </div>
+            {% endif %}
+
+            <div id="new-address-fields" {% if addresses %}style="display: none;"{% endif %}>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Full Name *</label>
+                  <input type="text" name="delivery_name" value="{{ current_user.name }}" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Phone Number *</label>
+                  <input type="tel" name="delivery_phone" value="{{ current_user.mobile }}" class="form-control">
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Street Address *</label>
+                  <textarea name="delivery_address" rows="2" class="form-control" placeholder="House/Flat no., Street, Landmark"></textarea>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">City *</label>
+                  <input type="text" name="city" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">State *</label>
+                  <input type="text" name="state" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">Postal Code *</label>
+                  <input type="text" name="postal_code" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Country</label>
+                  <input type="text" name="country" value="India" class="form-control">
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="saveAddress" name="save_address" checked>
+                    <label class="form-check-label small" for="saveAddress">Save this address to my profile</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <label class="form-label small fw-semibold">Order Notes (Optional)</label>
+              <textarea name="order_notes" rows="2" class="form-control" placeholder="Delivery instructions, floor info, preferred time..."></textarea>
+            </div>
+          </div>
+
+          <!-- Payment Method Selection -->
+          <div class="furni-panel">
+            <h3 class="h5 mb-3">2. Payment Method</h3>
+
+            <div class="demo-banner mb-3">
+              <strong>Demo Marketplace Notice:</strong> No real money is processed on this site. Choose Cash on Delivery or our clearly labeled simulated Online Payment for demonstration purposes.
+            </div>
+
+            <div class="d-grid gap-3">
+              <label class="border rounded-3 p-3 d-flex align-items-start gap-3" style="cursor: pointer;">
+                <input type="radio" name="payment_method" value="cod" class="form-check-input mt-1" checked>
+                <div>
+                  <strong class="text-dark">Cash on Delivery (COD)</strong>
+                  <div class="small text-muted">Place your order now and pay when your furniture is delivered. Payment status starts as <em>Pending</em>.</div>
+                </div>
+              </label>
+
+              <label class="border rounded-3 p-3 d-flex align-items-start gap-3" style="cursor: pointer;">
+                <input type="radio" name="payment_method" value="demo_online" class="form-check-input mt-1">
+                <div>
+                  <strong class="text-dark">Online Payment <span class="badge bg-warning text-dark ms-1">DEMO ONLY</span></strong>
+                  <div class="small text-muted">Opens a simulated payment screen where you can test both successful and failed payment flows. No card details are collected.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Server-calculated Order Summary -->
+        <div class="col-lg-5">
+          <div class="furni-panel">
+            <h3 class="h5 mb-4">Order Summary</h3>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Item</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for ci in cart_items %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold text-dark">{{ ci.product.pname }}</div>
+                      <div class="small text-muted">₹{{ ci.product.pprice }} &times; {{ ci.qty }}</div>
+                    </td>
+                    <td class="text-end fw-semibold text-dark">₹{{ ci.line_total }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="border-top pt-3">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <strong class="text-dark">₹{{ subtotal }}</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Shipping</span>
+                {% if shipping_charge == 0 %}
+                  <strong class="text-success">FREE</strong>
+                {% else %}
+                  <strong class="text-dark">₹{{ shipping_charge }}</strong>
+                {% endif %}
+              </div>
+              <hr>
+              <div class="d-flex justify-content-between mb-4 fs-5">
+                <strong class="text-dark">Total Payable</strong>
+                <strong class="text-dark">₹{{ grand_total }}</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-furni w-100 py-3 fs-6">Place Order</button>
+            <p class="small text-muted text-center mt-3 mb-0">Prices and stock are re-verified on the server when placing your order.</p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+function toggleNewAddress(show) {
+  var panel = document.getElementById('new-address-fields');
+  if (panel) {
+    panel.style.display = show ? 'block' : 'none';
+  }
+}
+</script>
+{% endblock %}

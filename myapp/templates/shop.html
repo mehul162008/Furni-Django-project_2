@@ -1,0 +1,144 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Shop Furniture — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container">
+    <h1>Shop Collection</h1>
+    <p>Search, filter, and explore furniture crafted for every room.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Filter & Search Bar -->
+    <div class="furni-panel mb-4">
+      <form method="GET" action="{% url 'shop' %}" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label for="shop-search" class="form-label fw-semibold small text-dark">Search</label>
+          <input type="text" id="shop-search" name="q" value="{{ query }}" class="form-control" placeholder="Sofa, oak chair, desk...">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="shop-category" class="form-label fw-semibold small text-dark">Category</label>
+          <select id="shop-category" name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for key, label in categories %}
+              <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="min-price" class="form-label fw-semibold small text-dark">Min Price (₹)</label>
+          <input type="number" id="min-price" name="min_price" value="{{ min_price }}" min="0" class="form-control" placeholder="0">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="max-price" class="form-label fw-semibold small text-dark">Max Price (₹)</label>
+          <input type="number" id="max-price" name="max_price" value="{{ max_price }}" min="0" class="form-control" placeholder="50000">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="shop-sort" class="form-label fw-semibold small text-dark">Sort By</label>
+          <select id="shop-sort" name="sort" class="form-select">
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+          </select>
+        </div>
+        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockOnly" {% if in_stock_only %}checked{% endif %}>
+            <label class="form-check-label small" for="inStockOnly">In stock only</label>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'shop' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Reset</a>
+            <button type="submit" class="btn btn-sm btn-furni px-4">Apply Filters</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <p class="small text-muted mb-0">
+        Showing <strong>{{ product|length }}</strong> product{{ product|length|pluralize }}
+        {% if selected_category %} in <strong>{{ selected_category|title }}</strong>{% endif %}
+        {% if query %} matching "<strong>{{ query }}</strong>"{% endif %}
+      </p>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="row g-4">
+      {% for i in product %}
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <div class="furni-card">
+          <a href="{% url 'product_detail' pk=i.pk %}" class="furni-card-img-wrap">
+            <img src="{{ i.image_url }}" alt="{{ i.pname }}">
+            {% if i.stock == 0 %}
+              <span class="badge bg-danger furni-stock-badge">Out of Stock</span>
+            {% elif i.stock <= 3 %}
+              <span class="badge bg-warning text-dark furni-stock-badge">Only {{ i.stock }} left</span>
+            {% else %}
+              <span class="badge bg-success furni-stock-badge">In Stock</span>
+            {% endif %}
+          </a>
+          <div class="furni-card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+              <span class="furni-card-category">{{ i.get_pcategory_display }}</span>
+              {% if i.rev_count > 0 %}
+                <span class="small star-rating">&#9733; {{ i.avg_rating|floatformat:1 }} <span class="text-muted">({{ i.rev_count }})</span></span>
+              {% endif %}
+            </div>
+            <h3 class="furni-card-title">
+              <a href="{% url 'product_detail' pk=i.pk %}">{{ i.pname }}</a>
+            </h3>
+            <p class="small text-muted mb-2">by {{ i.user.store_display_name }}</p>
+            <div class="mt-auto">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="furni-card-price">₹{{ i.pprice }}</span>
+                <span class="small text-muted">{{ i.stock }} available</span>
+              </div>
+
+              <div class="d-grid gap-2">
+                {% if not current_user or current_user.is_customer %}
+                  {% if i.in_stock %}
+                    <form method="POST" action="{% url 'shopaddcart' pk=i.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="qty" value="1">
+                      <input type="hidden" name="next" value="shop">
+                      <button type="submit" class="btn btn-sm btn-furni w-100">Add to Cart</button>
+                    </form>
+                  {% else %}
+                    <button type="button" class="btn btn-sm btn-secondary w-100 rounded-pill" disabled>Out of Stock</button>
+                  {% endif %}
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <form method="POST" action="{% url 'addwhis' pk=i.pk %}" class="flex-grow-1">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="shop">
+                      <button type="submit" class="btn btn-sm {% if i.pk in wishlisted_ids %}btn-danger{% else %}btn-outline-danger{% endif %} w-100 rounded-pill">
+                        {% if i.pk in wishlisted_ids %}&#9829; Saved{% else %}&#9825; Wishlist{% endif %}
+                      </button>
+                    </form>
+                    <a href="{% url 'product_detail' pk=i.pk %}" class="btn btn-sm btn-outline-dark rounded-pill px-3">Details</a>
+                  </div>
+                {% else %}
+                  <a href="{% url 'product_detail' pk=i.pk %}" class="btn btn-sm btn-furni-outline w-100">View Product</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <h3 class="text-dark">No furniture matches your filters</h3>
+          <p class="text-muted">Try clearing your search term or expanding the price range.</p>
+          <a href="{% url 'shop' %}" class="btn btn-furni mt-2">View All Products</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

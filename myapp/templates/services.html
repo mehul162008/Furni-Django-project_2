@@ -1,0 +1,73 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Services — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container">
+    <h1>Our Services</h1>
+    <p>Everything you need for a smooth furniture buying and selling experience.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-md-6 col-lg-3">
+        <div class="furni-panel h-100">
+          <img src="{% static 'images/truck.svg' %}" alt="Delivery" class="mb-3" width="38">
+          <h3 class="h6 fw-bold text-dark">Reliable Delivery</h3>
+          <p class="small text-muted mb-0">Free shipping on orders above ₹5,000, and flat ₹199 delivery for smaller orders.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="furni-panel h-100">
+          <img src="{% static 'images/bag.svg' %}" alt="Payments" class="mb-3" width="38">
+          <h3 class="h6 fw-bold text-dark">COD &amp; Demo Payments</h3>
+          <p class="small text-muted mb-0">Pay cash on delivery or explore our clearly labeled simulated online payment checkout.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="furni-panel h-100">
+          <img src="{% static 'images/support.svg' %}" alt="Tracking" class="mb-3" width="38">
+          <h3 class="h6 fw-bold text-dark">Status Notifications</h3>
+          <p class="small text-muted mb-0">Stay informed at every step: placed, confirmed, shipped, out for delivery, and delivered.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="furni-panel h-100">
+          <img src="{% static 'images/return.svg' %}" alt="Cancellation" class="mb-3" width="38">
+          <h3 class="h6 fw-bold text-dark">Easy Cancellation</h3>
+          <p class="small text-muted mb-0">Cancel eligible orders before dispatch with instant inventory restoration.</p>
+        </div>
+      </div>
+    </div>
+
+    {% if featured_products %}
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+      <h2 class="h4 fw-bold text-dark mb-0">Featured Furniture</h2>
+      <a href="{% url 'shop' %}" class="btn btn-sm btn-furni-outline">View All</a>
+    </div>
+    <div class="row g-4">
+      {% for p in featured_products %}
+      <div class="col-12 col-md-4">
+        <div class="furni-card">
+          <a href="{% url 'product_detail' pk=p.pk %}" class="furni-card-img-wrap">
+            <img src="{{ p.image_url }}" alt="{{ p.pname }}">
+          </a>
+          <div class="furni-card-body">
+            <span class="furni-card-category">{{ p.get_pcategory_display }}</span>
+            <h3 class="furni-card-title"><a href="{% url 'product_detail' pk=p.pk %}">{{ p.pname }}</a></h3>
+            <div class="mt-auto d-flex justify-content-between align-items-center">
+              <span class="furni-card-price">₹{{ p.pprice }}</span>
+              <a href="{% url 'product_detail' pk=p.pk %}" class="btn btn-sm btn-furni">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

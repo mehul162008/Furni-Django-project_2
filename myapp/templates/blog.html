@@ -1,0 +1,52 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Design Journal — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container">
+    <h1>Design Journal</h1>
+    <p>Practical guides on styling rooms, choosing materials, and caring for your furniture.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="furni-card">
+          <img src="{% static 'images/post-1.jpg' %}" alt="First time homeowner ideas" class="img-fluid" style="aspect-ratio: 16/10; object-fit: cover;">
+          <div class="furni-card-body">
+            <span class="furni-card-category">Living Spaces</span>
+            <h3 class="furni-card-title">First-Time Homeowner Essentials</h3>
+            <p class="small text-muted mb-3">Start with anchor pieces — a supportive sofa, a versatile dining table, and two accent chairs — then layer textiles over time.</p>
+            <a href="{% url 'shop' %}?category=sofa" class="mt-auto small fw-semibold text-primary">Shop Sofas &rarr;</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="furni-card">
+          <img src="{% static 'images/post-2.jpg' %}" alt="Caring for wood furniture" class="img-fluid" style="aspect-ratio: 16/10; object-fit: cover;">
+          <div class="furni-card-body">
+            <span class="furni-card-category">Care Guide</span>
+            <h3 class="furni-card-title">How to Keep Wood &amp; Fabric Fresh</h3>
+            <p class="small text-muted mb-3">Keep timber away from harsh afternoon sun, dust gently with microfiber, and blot fabric spills immediately with a clean damp cloth.</p>
+            <a href="{% url 'shop' %}?category=table" class="mt-auto small fw-semibold text-primary">Shop Tables &rarr;</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="furni-card">
+          <img src="{% static 'images/post-3.jpg' %}" alt="Small apartment layouts" class="img-fluid" style="aspect-ratio: 16/10; object-fit: cover;">
+          <div class="furni-card-body">
+            <span class="furni-card-category">Interior Tips</span>
+            <h3 class="furni-card-title">Smart Layouts for Compact Apartments</h3>
+            <p class="small text-muted mb-3">Slim-leg chairs and compact desks keep sightlines open so smaller rooms feel lighter, calmer, and easier to move through.</p>
+            <a href="{% url 'shop' %}?category=chair" class="mt-auto small fw-semibold text-primary">Shop Chairs &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

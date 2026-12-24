@@ -1,0 +1,88 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}Edit {{ product.pname }} — Furni Seller Hub{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container">
+    <h1>Edit Product</h1>
+    <p>Updating "{{ product.pname }}"</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="furni-panel">
+          {% if msg %}
+            <div class="alert alert-danger small" role="alert">{{ msg }}</div>
+          {% endif %}
+
+          <form method="POST" action="{% url 'edit' pk=product.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label small fw-semibold text-dark">Product Name *</label>
+                <input type="text" name="pname" value="{{ product.pname }}" class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Category *</label>
+                <select name="pcategory" class="form-select" required>
+                  {% for key, label in categories %}
+                    <option value="{{ key }}" {% if product.pcategory == key %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Price (₹) *</label>
+                <input type="number" name="pprice" value="{{ product.pprice }}" min="1" class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Stock Quantity *</label>
+                <input type="number" name="stock" value="{{ product.stock }}" min="0" class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Material</label>
+                <input type="text" name="material" value="{{ product.material }}" class="form-control">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-dark">Dimensions</label>
+                <input type="text" name="dimensions" value="{{ product.dimensions }}" class="form-control">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-dark">Description *</label>
+                <textarea name="pdesc" rows="4" class="form-control" required>{{ product.pdesc }}</textarea>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-dark d-block">Current Image</label>
+                <div class="bg-light rounded-3 p-3 d-inline-block mb-2">
+                  <img src="{{ product.image_url }}" alt="{{ product.pname }}" style="height: 120px; object-fit: contain;">
+                </div>
+                <input type="file" name="pimage" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <div class="small text-muted mt-1">Leave blank to keep the current image.</div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="is_active" id="editIsActive" {% if product.is_active %}checked{% endif %}>
+                  <label class="form-check-label small" for="editIsActive">Active (visible to customers in the shop)</label>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-furni px-4">Save Changes</button>
+                <a href="{% url 'view' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

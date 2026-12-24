@@ -1,0 +1,145 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Order {{ order.order_number }} — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1>Order {{ order.order_number }}</h1>
+      <p>Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+    </div>
+    <a href="{% url 'order_history' %}" class="btn btn-outline-light rounded-pill px-4">&larr; Back to Orders</a>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Status Timeline -->
+    <div class="furni-panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h3 class="h5 mb-0">Order Tracking</h3>
+        <span class="badge bg-{{ order.status_badge }} rounded-pill px-3 py-2">{{ order.get_status_display }}</span>
+      </div>
+
+      {% if order.status == 'cancelled' %}
+        <div class="alert alert-danger mb-0">
+          This order has been cancelled. Any reserved stock has been restored.
+        </div>
+      {% else %}
+        <div class="order-timeline">
+          {% for key, label in timeline %}
+          <div class="order-step {% if forloop.counter0 < current_step %}completed{% elif forloop.counter0 == current_step %}current{% endif %}">
+            <div class="order-step-dot">{% if forloop.counter0 < current_step %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</div>
+            <div class="order-step-label">{{ label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="furni-panel">
+          <h3 class="h5 mb-3">Items Ordered</h3>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Qty</th>
+                  <th>Status</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for it in order.items.all %}
+                <tr>
+                  <td>
+                    {% if it.product %}
+                      <a href="{% url 'product_detail' pk=it.product.pk %}" class="fw-semibold text-dark">{{ it.product_name }}</a>
+                    {% else %}
+                      <span class="fw-semibold text-dark">{{ it.product_name }}</span>
+                    {% endif %}
+                    <div class="small text-muted">{{ it.product_category|title }}</div>
+                  </td>
+                  <td>₹{{ it.unit_price }}</td>
+                  <td>{{ it.qty }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ it.get_item_status_display }}</span></td>
+                  <td class="text-end fw-semibold text-dark">₹{{ it.line_total }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="furni-panel mb-4">
+          <h3 class="h5 mb-3">Payment Details</h3>
+          <div class="small d-grid gap-2">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Method</span>
+              <strong class="text-dark">{{ order.get_payment_method_display }}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Payment Status</span>
+              <span class="badge bg-{{ order.payment_badge }}">{{ order.get_payment_status_display }}</span>
+            </div>
+            {% if order.payment_record %}
+            <div class="d-flex flex-wrap justify-content-between gap-1">
+              <span class="text-muted">Reference</span>
+              <span class="font-monospace text-dark text-break">{{ order.payment_record.transaction_ref }}</span>
+            </div>
+            {% if order.payment_record.is_demo %}
+              <div class="demo-banner mt-2 py-2 px-3 small">
+                Simulated demo payment — no real money charged.
+              </div>
+            {% endif %}
+            {% endif %}
+            <hr class="my-2">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Subtotal</span>
+              <span>₹{{ order.subtotal }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Shipping</span>
+              <span>{% if order.shipping_charge == 0 %}FREE{% else %}₹{{ order.shipping_charge }}{% endif %}</span>
+            </div>
+            <div class="d-flex justify-content-between fs-6 fw-bold text-dark pt-2 border-top">
+              <span>Grand Total</span>
+              <span>₹{{ order.grand_total }}</span>
+            </div>
+          </div>
+
+          {% if order.payment_method == 'demo_online' and order.payment_status != 'paid' and order.status != 'cancelled' %}
+            <a href="{% url 'demo_payment' order_number=order.order_number %}" class="btn btn-warning w-100 rounded-pill mt-3 fw-semibold">
+              Retry Demo Payment
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="furni-panel">
+          <h3 class="h5 mb-2">Delivery Address</h3>
+          <p class="small mb-1 fw-semibold text-dark">{{ order.delivery_name }}</p>
+          <p class="small text-muted mb-1">{{ order.delivery_phone }}</p>
+          <p class="small text-muted mb-0">{{ order.full_shipping_address }}</p>
+          {% if order.order_notes %}
+            <p class="small text-muted mt-2 mb-0"><strong>Notes:</strong> {{ order.order_notes }}</p>
+          {% endif %}
+
+          {% if order.can_cancel %}
+            <hr class="my-3">
+            <form method="POST" action="{% url 'cancel_order' pk=order.pk %}" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger w-100 rounded-pill">Cancel Order</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

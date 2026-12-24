@@ -1,0 +1,57 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}About Us — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact">
+  <div class="container">
+    <h1>About Furni</h1>
+    <p>Connecting independent furniture studios with homes built for calm living.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6">
+        <span class="furni-card-category d-inline-block mb-2">Our Story</span>
+        <h2 class="section-title mb-3">Honest Materials. Timeless Design.</h2>
+        <p class="text-muted">Furni is a curated furniture marketplace designed to make discovering, comparing, and ordering quality home and office furniture simple and transparent.</p>
+        <p class="text-muted">From solid wood dining tables to ergonomic study chairs and minimalist sofas, every product listed on Furni is backed by real-time stock tracking, seller accountability, and verified-purchase customer reviews.</p>
+        <div class="row g-3 mt-4">
+          <div class="col-12 col-sm-4">
+            <div class="kpi-card text-center p-3">
+              <div class="kpi-value">{{ stats.products_count }}</div>
+              <div class="small text-muted">Active Pieces</div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="kpi-card text-center p-3">
+              <div class="kpi-value">{{ stats.sellers_count }}</div>
+              <div class="small text-muted">Verified Sellers</div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="kpi-card text-center p-3">
+              <div class="kpi-value">{{ stats.orders_count }}</div>
+              <div class="small text-muted">Orders Placed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img src="{% static 'images/why-choose-us-img.jpg' %}" alt="Furni modern interior" class="img-fluid rounded-4 shadow-sm">
+      </div>
+    </div>
+
+    <div class="furni-panel text-center">
+      <h3 class="h4 mb-2">Ready to Furnish Your Space?</h3>
+      <p class="text-muted mb-4">Explore our latest arrivals or open your own furniture store in minutes.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{% url 'shop' %}" class="btn btn-furni">Explore Shop</a>
+        <a href="{% url 'signup' %}" class="btn btn-furni-outline">Create an Account</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

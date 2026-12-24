@@ -1,0 +1,101 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}My Products — Furni Seller Hub{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1>My Products</h1>
+      <p>Manage inventory, pricing, visibility, and listings belonging to your store.</p>
+    </div>
+    <a href="{% url 'add' %}" class="btn btn-secondary rounded-pill px-4">+ Add Product</a>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{% url 'view' %}" class="category-chip {% if not status_filter %}active{% endif %}">All</a>
+      <a href="{% url 'view' %}?status=active" class="category-chip {% if status_filter == 'active' %}active{% endif %}">Active</a>
+      <a href="{% url 'view' %}?status=inactive" class="category-chip {% if status_filter == 'inactive' %}active{% endif %}">Inactive</a>
+      <a href="{% url 'view' %}?status=out_of_stock" class="category-chip {% if status_filter == 'out_of_stock' %}active{% endif %}">Out of Stock</a>
+    </div>
+
+    {% if product %}
+    <div class="furni-panel">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Visibility</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in product %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="bg-light rounded-3 p-1 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                    <img src="{{ i.image_url }}" alt="{{ i.pname }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark">{{ i.pname }}</div>
+                    <div class="small text-muted">ID #{{ i.pk }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ i.get_pcategory_display }}</td>
+              <td class="fw-semibold text-dark">₹{{ i.pprice }}</td>
+              <td>
+                {% if i.stock == 0 %}
+                  <span class="badge bg-danger">0 (Out)</span>
+                {% elif i.stock <= 3 %}
+                  <span class="badge bg-warning text-dark">{{ i.stock }} left</span>
+                {% else %}
+                  <span class="badge bg-success-subtle text-success">{{ i.stock }} in stock</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if i.is_active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                  <a href="{% url 'edit' pk=i.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-2 px-md-3">Edit</a>
+                  <form method="POST" action="{% url 'seller_toggle_product' pk=i.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-2 px-md-3">
+                      {% if i.is_active %}Pause{% else %}Activate{% endif %}
+                    </button>
+                  </form>
+                  <form method="POST" action="{% url 'delete' pk=i.pk %}" onsubmit="return confirm('Delete {{ i.pname|escapejs }} permanently?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 px-md-3">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3 class="text-dark">No Products Found</h3>
+      <p class="text-muted">Add your first furniture product to start selling on Furni.</p>
+      <a href="{% url 'add' %}" class="btn btn-furni mt-2">+ Add Your First Product</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

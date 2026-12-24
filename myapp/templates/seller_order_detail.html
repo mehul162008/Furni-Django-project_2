@@ -1,0 +1,94 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}Order {{ order.order_number }} — Furni Seller Hub{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1>Order {{ order.order_number }}</h1>
+      <p>Placed on {{ order.created_at|date:"d M Y, h:i A" }} &middot; Payment: {{ order.get_payment_method_display }} ({{ order.get_payment_status_display }})</p>
+    </div>
+    <a href="{% url 'seller_orders' %}" class="btn btn-outline-light rounded-pill px-4">&larr; Back to Orders</a>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="furni-panel">
+          <h3 class="h5 mb-3">Your Products in This Order</h3>
+          <p class="small text-muted mb-3">Other sellers' items in this order are hidden for privacy.</p>
+
+          {% for item in seller_items %}
+          <div class="border rounded-3 p-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+              <div>
+                <h4 class="h6 fw-bold text-dark mb-1">{{ item.product_name }}</h4>
+                <div class="small text-muted">₹{{ item.unit_price }} &times; {{ item.qty }} = <strong class="text-dark">₹{{ item.line_total }}</strong></div>
+              </div>
+              <span class="badge bg-light text-dark border rounded-pill px-3 py-2">{{ item.get_item_status_display }}</span>
+            </div>
+
+            {% if item.next_status_choices %}
+            <form method="POST" action="{% url 'seller_update_order_status' pk=item.pk %}" class="row g-2 align-items-center">
+              {% csrf_token %}
+              <div class="col-sm-6">
+                <select name="item_status" class="form-select form-select-sm" required>
+                  {% for key, label in item.next_status_choices %}
+                    <option value="{{ key }}">Update to: {{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              {% if order.payment_method == 'cod' and order.payment_status == 'pending' %}
+              <div class="col-sm-12">
+                <div class="form-check small">
+                  <input class="form-check-input" type="checkbox" name="mark_cod_paid" id="codPaid{{ item.pk }}">
+                  <label class="form-check-label" for="codPaid{{ item.pk }}">Mark Cash on Delivery payment as Paid (only when delivered &amp; collected)</label>
+                </div>
+              </div>
+              {% endif %}
+              <div class="col-sm-6">
+                <button type="submit" class="btn btn-sm btn-furni px-4">Update Status</button>
+              </div>
+            </form>
+            {% else %}
+              <p class="small text-muted mb-0">No further status transitions available.</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="furni-panel">
+          <h3 class="h5 mb-3">Fulfillment Summary</h3>
+          <div class="small d-grid gap-2 mb-3">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Your Subtotal</span>
+              <strong class="text-dark">₹{{ seller_subtotal }}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Payment Method</span>
+              <strong class="text-dark">{{ order.get_payment_method_display }}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Payment Status</span>
+              <span class="badge bg-{{ order.payment_badge }}">{{ order.get_payment_status_display }}</span>
+            </div>
+          </div>
+          <hr>
+          <h4 class="h6 fw-bold text-dark">Delivery Details</h4>
+          <p class="small fw-semibold text-dark mb-1">{{ order.delivery_name }}</p>
+          <p class="small text-muted mb-1">{{ order.delivery_phone }}</p>
+          <p class="small text-muted mb-0">{{ order.full_shipping_address }}</p>
+          {% if order.order_notes %}
+            <p class="small text-muted mt-2 mb-0"><strong>Customer Note:</strong> {{ order.order_notes }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

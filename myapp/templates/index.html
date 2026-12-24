@@ -1,0 +1,214 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Furni. — Modern Editorial Furniture Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+  <div class="container">
+    <div class="row justify-content-between align-items-center">
+      <div class="col-lg-5">
+        <div class="intro-excerpt">
+          <h1>Furniture crafted for <span class="d-block">calm living.</span></h1>
+          <p class="mb-4">Discover timeless sofas, chairs, dining tables, and home essentials made by independent furniture studios — delivered to your doorstep.</p>
+          <p>
+            <a href="{% url 'shop' %}" class="btn btn-secondary me-2">Shop Collection</a>
+            <a href="{% url 'about' %}" class="btn btn-white-outline">Our Story</a>
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="hero-img-wrap">
+          <img src="{% static 'images/couch.png' %}" alt="Modern living room sofa" class="img-fluid">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Shortcuts -->
+<section class="py-4 bg-white border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+      <a href="{% url 'shop' %}" class="category-chip active">All Furniture</a>
+      {% for key, label in categories %}
+        <a href="{% url 'shop' %}?category={{ key }}" class="category-chip">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Live Featured Products from Database -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-end mb-4">
+      <div class="col-md-8">
+        <span class="furni-card-category d-block">Curated Selection</span>
+        <h2 class="section-title mb-1">Latest Arrivals</h2>
+        <p class="text-muted mb-0">Handpicked furniture pieces currently available in our marketplace.</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'shop' %}" class="btn btn-furni-outline">View All Products</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for p in featured_products %}
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="furni-card">
+          <a href="{% url 'product_detail' pk=p.pk %}" class="furni-card-img-wrap">
+            <img src="{{ p.image_url }}" alt="{{ p.pname }}">
+            {% if p.stock == 0 %}
+              <span class="badge bg-danger furni-stock-badge">Out of Stock</span>
+            {% elif p.stock <= 3 %}
+              <span class="badge bg-warning text-dark furni-stock-badge">Only {{ p.stock }} left</span>
+            {% endif %}
+          </a>
+          <div class="furni-card-body">
+            <span class="furni-card-category">{{ p.get_pcategory_display }}</span>
+            <h3 class="furni-card-title">
+              <a href="{% url 'product_detail' pk=p.pk %}">{{ p.pname }}</a>
+            </h3>
+            <p class="small text-muted mb-3">Sold by {{ p.user.store_display_name }}</p>
+            <div class="mt-auto d-flex align-items-center justify-content-between">
+              <span class="furni-card-price">₹{{ p.pprice }}</span>
+              <a href="{% url 'product_detail' pk=p.pk %}" class="btn btn-sm btn-furni">View</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <h4>New furniture collections arriving soon.</h4>
+          <p class="text-muted mb-0">Sellers can register and list their furniture directly in the Seller Hub.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Furni -->
+<section class="why-choose-section bg-white py-5">
+  <div class="container">
+    <div class="row justify-content-between align-items-center">
+      <div class="col-lg-6">
+        <h2 class="section-title">Why Shop With Furni</h2>
+        <p class="text-muted">Every order is backed by transparent pricing, verified sellers, real-time stock tracking, and clear delivery updates.</p>
+
+        <div class="row my-4 g-4">
+          <div class="col-6">
+            <div class="feature">
+              <div class="icon"><img src="{% static 'images/truck.svg' %}" alt="Shipping" class="img-fluid"></div>
+              <h3>Free Shipping Over ₹5,000</h3>
+              <p>Flat ₹199 delivery below ₹5,000, calculated transparently on the server.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="feature">
+              <div class="icon"><img src="{% static 'images/bag.svg' %}" alt="Checkout" class="img-fluid"></div>
+              <h3>Flexible Checkout</h3>
+              <p>Choose Cash on Delivery or test our clearly labeled Demo Online Payment flow.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="feature">
+              <div class="icon"><img src="{% static 'images/support.svg' %}" alt="Tracking" class="img-fluid"></div>
+              <h3>Live Order Tracking</h3>
+              <p>Follow every piece from confirmation to dispatch and doorstep delivery.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="feature">
+              <div class="icon"><img src="{% static 'images/return.svg' %}" alt="Verified reviews" class="img-fluid"></div>
+              <h3>Verified Reviews</h3>
+              <p>Only customers who actually purchased a piece can leave ratings and feedback.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="img-wrap">
+          <img src="{% static 'images/why-choose-us-img.jpg' %}" alt="Styled interior room" class="img-fluid rounded-4">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Editorial Interior Grid -->
+<section class="we-help-section py-5">
+  <div class="container">
+    <div class="row justify-content-between align-items-center">
+      <div class="col-lg-7 mb-5 mb-lg-0">
+        <div class="imgs-grid">
+          <div class="grid grid-1"><img src="{% static 'images/img-grid-1.jpg' %}" alt="Minimalist living room"></div>
+          <div class="grid grid-2"><img src="{% static 'images/img-grid-2.jpg' %}" alt="Modern wooden workspace"></div>
+          <div class="grid grid-3"><img src="{% static 'images/img-grid-3.jpg' %}" alt="Warm dining table setup"></div>
+        </div>
+      </div>
+      <div class="col-lg-5 ps-lg-5">
+        <h2 class="section-title mb-3">Design Your Space With Confidence</h2>
+        <p class="text-muted">Whether you are furnishing your first apartment or refreshing a quiet study, Furni pairs clean silhouettes with honest craftsmanship.</p>
+        <ul class="list-unstyled custom-list my-4">
+          <li>Independent furniture makers with transparent stock</li>
+          <li>Detailed materials, dimensions, and category filters</li>
+          <li>Save favourites to your wishlist and move to cart anytime</li>
+          <li>Easy order cancellation with automatic stock restoration</li>
+        </ul>
+        <p>
+          <a href="{% url 'shop' %}" class="btn btn-furni me-2">Browse Catalog</a>
+          {% if not current_user %}
+            <a href="{% url 'signup' %}" class="btn btn-furni-outline">Become a Seller</a>
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Journal Preview -->
+<section class="blog-section pt-2 pb-5">
+  <div class="container">
+    <div class="row mb-4 align-items-center">
+      <div class="col-md-6">
+        <h2 class="section-title mb-0">From the Design Journal</h2>
+      </div>
+      <div class="col-md-6 text-start text-md-end mt-2 mt-md-0">
+        <a href="{% url 'blog' %}" class="more">Read All Articles</a>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-sm-6 col-md-4">
+        <div class="post-entry">
+          <a href="{% url 'blog' %}" class="post-thumbnail"><img src="{% static 'images/post-1.jpg' %}" alt="First time home owner ideas" class="img-fluid"></a>
+          <div class="post-content-entry">
+            <h3><a href="{% url 'blog' %}">First-Time Homeowner Essentials</a></h3>
+            <div class="meta"><span>Furni Editorial</span> &middot; <span>Living Room</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-md-4">
+        <div class="post-entry">
+          <a href="{% url 'blog' %}" class="post-thumbnail"><img src="{% static 'images/post-2.jpg' %}" alt="Wood furniture care" class="img-fluid"></a>
+          <div class="post-content-entry">
+            <h3><a href="{% url 'blog' %}">Caring for Solid Wood Furniture</a></h3>
+            <div class="meta"><span>Furni Editorial</span> &middot; <span>Care Guide</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-md-4">
+        <div class="post-entry">
+          <a href="{% url 'blog' %}" class="post-thumbnail"><img src="{% static 'images/post-3.jpg' %}" alt="Small apartment furniture" class="img-fluid"></a>
+          <div class="post-content-entry">
+            <h3><a href="{% url 'blog' %}">Small-Space Apartment Layouts</a></h3>
+            <div class="meta"><span>Furni Editorial</span> &middot; <span>Interior Tips</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

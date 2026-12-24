@@ -1,0 +1,91 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Create Account — Furni.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-9 col-lg-7">
+        <div class="furni-panel shadow-sm">
+          <div class="text-center mb-4">
+            <span class="furni-card-category d-inline-block mb-1">Join Furni</span>
+            <h1 class="h3 fw-bold text-dark">Create Your Account</h1>
+            <p class="small text-muted mb-0">Register as a customer to shop or as a seller to list your furniture.</p>
+          </div>
+
+          {% if msg %}
+          <div class="alert alert-danger small" role="alert">{{ msg }}</div>
+          {% endif %}
+
+          <form method="POST" action="{% url 'signup' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="signup-usertype" class="form-label small fw-semibold text-dark">Account Type *</label>
+                <select id="signup-usertype" name="usertype" class="form-select" required onchange="toggleStoreField(this.value)">
+                  <option value="customer" {% if form_data.usertype == 'customer' or not form_data.usertype %}selected{% endif %}>Customer — Browse &amp; Buy Furniture</option>
+                  <option value="seller" {% if form_data.usertype == 'seller' %}selected{% endif %}>Seller — List &amp; Sell Furniture</option>
+                </select>
+              </div>
+
+              <div class="col-12" id="store-name-wrap" {% if form_data.usertype != 'seller' %}style="display: none;"{% endif %}>
+                <label for="signup-business" class="form-label small fw-semibold text-dark">Store / Business Name</label>
+                <input type="text" id="signup-business" name="business_name" value="{{ form_data.business_name|default:'' }}" class="form-control" placeholder="e.g. Oak & Craft Studio">
+              </div>
+
+              <div class="col-md-6">
+                <label for="signup-name" class="form-label small fw-semibold text-dark">Full Name *</label>
+                <input type="text" id="signup-name" name="name" value="{{ form_data.name|default:'' }}" class="form-control" placeholder="Your full name" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="signup-mobile" class="form-label small fw-semibold text-dark">Mobile Number *</label>
+                <input type="tel" id="signup-mobile" name="mobile" value="{{ form_data.mobile|default:'' }}" class="form-control" placeholder="10-digit mobile number" required>
+              </div>
+
+              <div class="col-12">
+                <label for="signup-email" class="form-label small fw-semibold text-dark">Email Address *</label>
+                <input type="email" id="signup-email" name="email" value="{{ form_data.email|default:'' }}" class="form-control" placeholder="you@example.com" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="signup-password" class="form-label small fw-semibold text-dark">Password *</label>
+                <input type="password" id="signup-password" name="password" class="form-control" minlength="6" placeholder="Minimum 6 characters" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="signup-cpassword" class="form-label small fw-semibold text-dark">Confirm Password *</label>
+                <input type="password" id="signup-cpassword" name="cpassword" class="form-control" minlength="6" placeholder="Repeat password" required>
+              </div>
+
+              <div class="col-12">
+                <label for="signup-profile" class="form-label small fw-semibold text-dark">Profile Photo <span class="text-muted fw-normal">(Optional, JPG/PNG/WEBP, max 5 MB)</span></label>
+                <input type="file" id="signup-profile" name="profile" class="form-control" accept="image/jpeg,image/png,image/webp">
+              </div>
+
+              <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-furni w-100 py-2">Create Account</button>
+              </div>
+            </div>
+          </form>
+
+          <hr class="my-4">
+          <p class="small text-center text-muted mb-0">
+            Already have an account? <a href="{% url 'login' %}" class="fw-semibold text-primary">Log in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function toggleStoreField(role) {
+  var wrap = document.getElementById('store-name-wrap');
+  if (wrap) {
+    wrap.style.display = role === 'seller' ? 'block' : 'none';
+  }
+}
+</script>
+{% endblock %}

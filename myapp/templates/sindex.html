@@ -1,0 +1,135 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}Seller Dashboard — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="small text-warning text-uppercase fw-bold">Seller Workspace</span>
+      <h1 class="mb-1">{{ seller.store_display_name }}</h1>
+      <p>
+        Account status:
+        <span class="badge {% if seller.seller_status == 'approved' %}bg-success{% elif seller.seller_status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+          {{ seller.get_seller_status_display }}
+        </span>
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'add' %}" class="btn btn-secondary rounded-pill px-4">+ Add Product</a>
+      <a href="{% url 'seller_orders' %}" class="btn btn-outline-light rounded-pill px-4">Manage Orders</a>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Products</div>
+          <div class="kpi-value">{{ total_products }}</div>
+          <div class="small text-muted mt-1">{{ active_products }} active &middot; {{ out_of_stock_products }} out of stock</div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Orders</div>
+          <div class="kpi-value">{{ total_orders }}</div>
+          <div class="small text-muted mt-1">{{ pending_orders }} pending fulfillment</div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Gross Sales</div>
+          <div class="kpi-value">₹{{ gross_sales }}</div>
+          <div class="small text-muted mt-1">Excludes cancelled items</div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Delivered Revenue</div>
+          <div class="kpi-value">₹{{ delivered_sales }}</div>
+          <div class="small text-muted mt-1">Completed deliveries</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Recent Order Items -->
+      <div class="col-lg-8">
+        <div class="furni-panel h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h5 mb-0">Recent Orders</h3>
+            <a href="{% url 'seller_orders' %}" class="small fw-semibold text-primary">View All &rarr;</a>
+          </div>
+          {% if recent_items %}
+          <div class="table-responsive">
+            <table class="table align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Order #</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for it in recent_items %}
+                <tr>
+                  <td class="fw-semibold text-dark">{{ it.order.order_number }}</td>
+                  <td>{{ it.product_name }}</td>
+                  <td>{{ it.qty }}</td>
+                  <td class="fw-semibold">₹{{ it.line_total }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ it.get_item_status_display }}</span></td>
+                  <td class="text-end">
+                    <a href="{% url 'seller_order_detail' pk=it.order.pk %}" class="btn btn-sm btn-outline-dark rounded-pill">Manage</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-muted">
+            <p class="mb-0">No customer orders for your products yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Low Stock Alert -->
+      <div class="col-lg-4">
+        <div class="furni-panel h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h5 mb-0">Low Stock Watch</h3>
+            <a href="{% url 'view' %}" class="small fw-semibold text-primary">Inventory &rarr;</a>
+          </div>
+          {% if low_stock_products %}
+          <div class="d-grid gap-2">
+            {% for p in low_stock_products %}
+            <div class="border rounded-3 p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold text-dark small">{{ p.pname }}</div>
+                <div class="small {% if p.stock == 0 %}text-danger{% else %}text-warning{% endif %}">
+                  {% if p.stock == 0 %}Out of stock{% else %}Only {{ p.stock }} left{% endif %}
+                </div>
+              </div>
+              <a href="{% url 'edit' pk=p.pk %}" class="btn btn-sm btn-outline-dark rounded-pill">Restock</a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-muted small">
+            <p class="mb-0">All products have healthy inventory levels.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

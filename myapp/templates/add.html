@@ -1,0 +1,85 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}Add Product — Furni Seller Hub{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container">
+    <h1>Add New Product</h1>
+    <p>List a new furniture piece in your Furni storefront.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="furni-panel">
+          {% if msg %}
+            <div class="alert alert-danger small" role="alert">{{ msg }}</div>
+          {% endif %}
+
+          <form method="POST" action="{% url 'add' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label small fw-semibold text-dark">Product Name *</label>
+                <input type="text" name="pname" value="{{ form_data.pname|default:'' }}" class="form-control" placeholder="e.g. Nordic Oak Lounge Chair" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Category *</label>
+                <select name="pcategory" class="form-select" required>
+                  <option value="">Select category...</option>
+                  {% for key, label in categories %}
+                    <option value="{{ key }}" {% if form_data.pcategory == key %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Price (₹) *</label>
+                <input type="number" name="pprice" value="{{ form_data.pprice|default:'' }}" min="1" class="form-control" placeholder="e.g. 4999" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Stock Quantity *</label>
+                <input type="number" name="stock" value="{{ form_data.stock|default:'10' }}" min="0" class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold text-dark">Material (Optional)</label>
+                <input type="text" name="material" value="{{ form_data.material|default:'' }}" class="form-control" placeholder="e.g. Solid Teak Wood">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-dark">Dimensions (Optional)</label>
+                <input type="text" name="dimensions" value="{{ form_data.dimensions|default:'' }}" class="form-control" placeholder="e.g. 180cm x 85cm x 78cm">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-dark">Description *</label>
+                <textarea name="pdesc" rows="4" class="form-control" placeholder="Describe craftsmanship, finish, comfort, and care instructions..." required>{{ form_data.pdesc|default:'' }}</textarea>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold text-dark">Product Image * <span class="text-muted fw-normal">(JPG, PNG, WEBP — max 5 MB)</span></label>
+                <input type="file" name="pimage" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="is_active" id="addIsActive" checked>
+                  <label class="form-check-label small" for="addIsActive">Publish immediately (Active in storefront)</label>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-furni px-4">Add Product</button>
+                <a href="{% url 'view' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

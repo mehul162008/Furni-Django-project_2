@@ -1,0 +1,59 @@
+{% extends 'header.html' %}
+{% load static %}
+{% block title %}Demo Payment Simulator — Furni.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="furni-panel shadow-sm">
+          <div class="text-center mb-4">
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2">SIMULATED / DEMO PAYMENT</span>
+            <h1 class="h3 fw-bold text-dark">Demo Payment Checkout</h1>
+            <p class="text-muted small mb-0">This screen demonstrates an online payment workflow without connecting to any real bank or payment gateway.</p>
+          </div>
+
+          <div class="demo-banner mb-4">
+            <strong>Important:</strong> Do NOT enter real card, UPI, or bank details. No real transaction will occur and no money will be deducted.
+          </div>
+
+          <div class="border rounded-3 p-3 bg-light mb-4">
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted">Order Number</span>
+              <strong class="text-dark">{{ order.order_number }}</strong>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between gap-1 mb-2 small">
+              <span class="text-muted">Reference ID</span>
+              <span class="text-dark font-monospace text-break">{{ payment.transaction_ref }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted">Current Status</span>
+              <span class="badge bg-{{ order.payment_badge }}">{{ order.get_payment_status_display }}</span>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between">
+              <strong class="text-dark">Simulated Amount</strong>
+              <strong class="fs-5 text-dark">₹{{ order.grand_total }}</strong>
+            </div>
+          </div>
+
+          <form method="POST" action="{% url 'demo_payment' order_number=order.order_number %}" class="d-grid gap-3">
+            {% csrf_token %}
+            <button type="submit" name="outcome" value="success" class="btn btn-success rounded-pill py-3 fw-semibold">
+              Simulate Successful Payment (Demo)
+            </button>
+            <button type="submit" name="outcome" value="failure" class="btn btn-outline-danger rounded-pill py-2 fw-semibold">
+              Simulate Failed Payment (Demo)
+            </button>
+          </form>
+
+          <div class="text-center mt-4">
+            <a href="{% url 'order_detail' pk=order.pk %}" class="small text-muted">Pay later / View Order Details</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="shortcut icon" href="{% static 'images/sofa.png' %}">
+  <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  <title>{% block title %}Furni Seller Hub{% endblock %}</title>
+</head>
+<body>
+
+  <!-- Dedicated Seller Navigation -->
+  <nav class="custom-navbar seller-navbar navbar navbar-expand-lg navbar-dark" aria-label="Furni Seller navigation">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'sindex' %}">Furni<span>.</span><span class="seller-pill">Seller</span></a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsSeller" aria-controls="navbarsSeller" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarsSeller">
+        <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item {% if request.resolver_match.url_name == 'sindex' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'sindex' %}">Dashboard</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name == 'add' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'add' %}">Add Product</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name in 'view edit' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'view' %}">My Products</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name in 'seller_orders seller_order_detail' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'seller_orders' %}">Orders</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'shop' %}">Storefront</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+          </li>
+        </ul>
+
+        {% if current_user %}
+        <ul class="custom-navbar-cta navbar-nav mb-2 mb-lg-0 ms-lg-4 mt-2 mt-lg-0">
+          <li>
+            <a class="nav-icon-btn" href="{% url 'notifications' %}" title="Notifications" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              {% if unread_notifications_count > 0 %}
+                <span class="nav-badge-count">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'uprofile' %}" title="Seller Profile ({{ current_user.store_display_name }})" aria-label="Seller Profile">
+              <img src="{{ current_user.profile_url }}" alt="{{ current_user.name }}" class="nav-avatar">
+            </a>
+          </li>
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block content %}
+  {% endblock %}
+
+  <footer class="footer-section py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
+      <p class="mb-0"><strong>Furni Seller Hub</strong> &mdash; Manage your catalog, stock, and fulfillment securely.</p>
+      <p class="mb-0">&copy; {% now "Y" %} Furni Marketplace</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

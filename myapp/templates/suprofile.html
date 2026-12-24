@@ -1,0 +1,97 @@
+{% extends 'sheader.html' %}
+{% load static %}
+{% block title %}Seller Profile — Furni.{% endblock %}
+
+{% block content %}
+<div class="hero-compact" style="background: #1f2e28;">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <img src="{{ user.profile_url }}" alt="{{ user.name }}" class="rounded-circle border border-2 border-white" style="width: 64px; height: 64px; object-fit: cover;">
+      <div>
+        <h1 class="mb-0 fs-3">{{ user.store_display_name }}</h1>
+        <p class="small mb-0">
+          {{ user.email }} &middot; Seller Status:
+          <span class="badge {% if user.seller_status == 'approved' %}bg-success{% elif user.seller_status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ user.get_seller_status_display }}
+          </span>
+        </p>
+      </div>
+    </div>
+    <a href="{% url 'sindex' %}" class="btn btn-outline-light rounded-pill px-4">&larr; Dashboard</a>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    {% if msg %}
+      <div class="alert alert-danger">{{ msg }}</div>
+    {% endif %}
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="furni-panel">
+          <h3 class="h5 mb-3">Business &amp; Personal Profile</h3>
+          <form method="POST" action="{% url 'uprofile' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Owner Name</label>
+                <input type="text" name="name" value="{{ user.name }}" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Store / Business Name</label>
+                <input type="text" name="business_name" value="{{ user.business_name }}" class="form-control" placeholder="Your furniture brand">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Account Email</label>
+                <input type="email" value="{{ user.email }}" class="form-control bg-light" readonly>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Account Mobile</label>
+                <input type="tel" name="mobile" value="{{ user.mobile }}" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Business Phone</label>
+                <input type="tel" name="business_phone" value="{{ user.business_phone }}" class="form-control" placeholder="Optional support line">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Update Avatar / Logo</label>
+                <input type="file" name="profile" class="form-control" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Warehouse / Studio Address</label>
+                <textarea name="business_address" rows="3" class="form-control" placeholder="City, state, dispatch address">{{ user.business_address }}</textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-furni px-4">Save Store Profile</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="furni-panel">
+          <h3 class="h5 mb-3">Change Password</h3>
+          <form method="POST" action="{% url 'change_password' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Current Password</label>
+              <input type="password" name="current_password" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">New Password</label>
+              <input type="password" name="new_password" class="form-control" minlength="6" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Confirm New Password</label>
+              <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-furni-outline px-4">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
